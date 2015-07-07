@@ -10,6 +10,52 @@ pid is asigned the value of last pid + 1. ( See the line : pid = last + 1 ).
 
 To change the pid of process, we just have to change the value of this variable, and the next created process will get that PID. I have used a file to read the value to be substituted. NO Check is forced but one must check if the pid is availabel to assigned or not using find_pid something something function.
 
+As I dont know how to add code in github, m simply putting the changed stuff here. 
 
+...................................................................................................
+WARNING: Make sure to delete the file before restarting, else It wont boot. Probably messes up init.
+         Create it after booting up and Put the value. And use PS to check.
+....................................................................................................
+ default kernel code
+.....................................................................................................
+     int fd;
+	char buf[10];
+	int k =0;
+	
+	mm_segment_t old_fs = get_fs();
+	set_fs(KERNEL_DS);
+
+	fd = sys_open("/home/d/PID", O_RDONLY, 0);
+	if (fd >= 0) {
+		printk(KERN_DEBUG);
+		while (sys_read(fd, buf, 10) == 1){
+		}
+		printk("%s\n",buf);
+		sscanf(buf, "%d", &newp);
+		
+		printk("newp:%d\n",newp);
+		sys_close(fd);
+
+                // newp contains the new pid as submitted by user in the given file
+		// please check newp , if it exists in PID list or not. Not done here.
+
+		if (newp != 0 ) // It says if it is not 0, assign it to PID. Do anything you like here.
+			pid = newp;
+		
+		goto label2;
+	}
+	set_fs(old_fs);
+
+	pid = last + 1;
+
+        label2:
+...........................................................................................................
+ default kernel code
+............................................................................................................
+
+TODO:
+
+Maybe make a module after exporting this symbol and make it bugfree/robust.
+	
 
 NOTE: Its just for fun, it may  end up disturbing your system and it doesnot deal with namespaces. 
