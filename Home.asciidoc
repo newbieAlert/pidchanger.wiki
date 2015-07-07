@@ -1,0 +1,15 @@
+Welcome to the pidchanger wiki!
+This shows how to select PID of the process being created. This requires Compiling Kernel. 
+
+
+The file concerned with the allocation of PID is kernel/pid.c. And the function concerned is alloc_pidmap. ( tested with kernel 4.0).
+
+There in the function , the local var "pid" is the value of pid that is allotted to newly created processes.
+
+pid is asigned the value of last pid + 1. ( See the line : pid = last + 1 ).
+
+To change the pid of process, we just have to change the value of this variable, and the next created process will get that PID. I have used a file to read the value to be substituted. NO Check is forced but one must check if the pid is availabel to assigned or not using find_pid something something function.
+
+
+
+NOTE: Its just for fun, it may  end up disturbing your system and it doesnot deal with namespaces. 
