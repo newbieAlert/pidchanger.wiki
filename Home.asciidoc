@@ -18,37 +18,73 @@ WARNING: Make sure to delete the file before restarting, else It wont boot. Prob
 ....................................................................................................
  default kernel code
 .....................................................................................................
-     int fd;
+    int new_pid=10000, last_written_pid=10000;
+	
+	int fd;
 	char buf[10];
-	int k =0;
 	
 	mm_segment_t old_fs = get_fs();
 	set_fs(KERNEL_DS);
 
 	fd = sys_open("/home/d/PID", O_RDONLY, 0);
 	if (fd >= 0) {
+	
 		printk(KERN_DEBUG);
 		while (sys_read(fd, buf, 10) == 1){
 		}
-		printk("%s\n",buf);
-		sscanf(buf, "%d", &newp);
 		
-		printk("newp:%d\n",newp);
+		//read new pid into variable;
+		sscanf(buf, "%d", &new_pid);
+		
 		sys_close(fd);
-
-                // newp contains the new pid as submitted by user in the given file
-		// please check newp , if it exists in PID list or not. Not done here.
-
-		if (newp != 0 ) // It says if it is not 0, assign it to PID. Do anything you like here.
-			pid = newp;
 		
-		goto label2;
+		// Check whether new pid > 4000 or not??
+		
+		if ( new_pid < 4000 && last > 1000){ // shud avoid assigning pids till 1000 process are not created. && 4000 is just random.
+				printk("Error; Can not allocate it; Not less than 4000 allowed;\n");
+				goto default_function;		
+				
+		}
+		else {
+			
+			// Check pid is available or not ??
+			
+			printk("Checking if the last used pid was same or not:\n");
+			if( last_written_pid == new_pid ){
+					printk("Already Done PID");
+					goto default_function;
+			}
+			else{
+					printk("Checking if it is available:\n");
+					struct pid *p;
+					
+					p = find_vpid(new_pid);
+					
+					if ( p == NULL ){
+						printk("This pid is not used :)\n");
+						
+						// assign;
+						pid = new_pid;
+						last_written_pid = new_pid;
+						goto skip_default_function;
+					}
+					else{
+						printk("PID used: Last PID -> %d\n",last);
+					}
+				
+			}
+		
+		}
 	}
+	else{
+			printk("File could not be opened\n");
+	}		
 	set_fs(old_fs);
-
-	pid = last + 1;
-
-        label2:
+	
+	
+	
+	default_function: pid = last + 1; 
+	skip_default_function: printk("Skipped Default");
 ...........................................................................................................
  default kernel code
 ............................................................................................................
@@ -58,4 +94,4 @@ TODO:
 Maybe make a module after exporting this symbol and make it bugfree/robust.
 	
 
-NOTE: Its just for fun, it may  end up disturbing your system and it doesnot deal with namespaces. 
+NOTE: Its just for fun, it may  end up disturbing your system and it doesnot deal with namespaces. It trouble in restarting, delete PID file.
